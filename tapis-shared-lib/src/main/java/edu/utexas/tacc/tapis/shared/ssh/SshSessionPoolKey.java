@@ -114,6 +114,17 @@ final class SshSessionPoolKey {
         return Objects.hash(tenant, host, port, effectiveUserId, authnMethod, credentialHash, connectionMethod);
     }
 
+    public KeyDetails getKeyDetails() {
+        KeyDetails details = new KeyDetails();
+        details.setTenant(tenant);
+        details.setHost(host);
+        details.setPort(port);
+        details.setEffectiveUserId(effectiveUserId);
+        details.setConnectionMethod(connectionMethod.toString());
+        details.setKeyHash(hashCode());
+        return details;
+    }
+
     @Override
     public String toString() {
         StringBuilder builder = new StringBuilder();

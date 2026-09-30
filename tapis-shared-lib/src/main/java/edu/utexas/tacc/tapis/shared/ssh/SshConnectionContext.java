@@ -301,6 +301,33 @@ final class SshConnectionContext {
        return getDetails(false);
     }
 
+    public ConnectionContextDetails getDetailsAsJson(boolean includeAll) {
+        ConnectionContextDetails details = new ConnectionContextDetails();
+        details.setConnectionAge(getConnectionAge());
+        details.setIdleTime(getIdleTime());
+        details.setExpired(isExpired());
+        details.setActiveSshSessionHolders(activeSshSessionHolders.size());
+        details.setActiveSftpSessionHolders(activeSftpSessionHolders.size());
+        details.setParkedSftpSessionHolders(parkedSftpSessionHolders.size());
+
+        if(includeAll) {
+            for(var holder : activeSftpSessionHolders) {
+                details.getActiveSshSessionHolderDetails().add(new SessionHolderDetails(
+                        System.identityHashCode(holder), System.identityHashCode(holder.getSession())));
+            }
+            for(var holder : parkedSftpSessionHolders) {
+                details.getActiveSftpSessionHolderDetails().add(new SessionHolderDetails(
+                        System.identityHashCode(holder), System.identityHashCode(holder.getSession())));
+            }
+            for(var holder : activeSshSessionHolders) {
+                details.getParkedSftpSessionHolderDetails().add(new SessionHolderDetails(
+                        System.identityHashCode(holder), System.identityHashCode(holder.getSession())));
+            }
+        }
+
+        return details;
+    }
+
     public String getDetails(boolean includeAll) {
         StringBuilder builder = new StringBuilder();
         builder.append("Age (ms): ");

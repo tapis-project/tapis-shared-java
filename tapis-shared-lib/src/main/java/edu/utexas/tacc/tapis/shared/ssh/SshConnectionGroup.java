@@ -317,6 +317,18 @@ final class SshConnectionGroup {
         return getDetails(false);
     }
 
+    public PerKeyDetails getDetailsAsJson(boolean includeAll) {
+        PerKeyDetails perKeyDetails = new PerKeyDetails();
+        synchronized (connectionContextList) {
+            perKeyDetails.setStatus(this.groupStatus.toString());
+            for (SshConnectionContext connectionContext : connectionContextList) {
+                perKeyDetails.getConnectionContextDetails().add(connectionContext.getDetailsAsJson(includeAll));
+            }
+        }
+
+        return perKeyDetails;
+    }
+
     public String getDetails(boolean includeAll) {
         StringBuilder builder = new StringBuilder();
 

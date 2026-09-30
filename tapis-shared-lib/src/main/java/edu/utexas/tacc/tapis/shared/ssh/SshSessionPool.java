@@ -224,6 +224,23 @@ public final class SshSessionPool {
     public String toString() {
         return getDetails(false);
     }
+    public SessionPoolDetails getDetailsAsJson(boolean includeAll) {
+        SessionPoolDetails details = new SessionPoolDetails();
+        details.setPolicyDetails(new PolicyDetails(poolPolicy));
+        details.setKeyCount(pool.keySet().size());
+        details.setSshSessionPoolStats(getConnectionStats());
+        poolRWLock.readLock().lock();
+        try {
+            for (SshSessionPoolKey key : pool.keySet()) {
+                SshConnectionGroup connectionGroup = pool.get(key);
+                details.getPerKeyDetails().put(key.getKeyDetails(), connectionGroup.getDetailsAsJson(includeAll));
+            }
+        } finally {
+            poolRWLock.readLock().unlock();
+        }
+        return details;
+    }
+
     public String getDetails(boolean includeAll) {
         StringBuilder builder = new StringBuilder();
         builder.append(System.lineSeparator());
