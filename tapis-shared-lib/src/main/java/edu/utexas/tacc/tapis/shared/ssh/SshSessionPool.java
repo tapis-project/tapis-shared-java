@@ -5,6 +5,9 @@ import edu.utexas.tacc.tapis.shared.i18n.MsgUtils;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHExecChannel;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHSession;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHSftpClient;
+import edu.utexas.tacc.tapis.shared.ssh.stats.KeyDetails;
+import edu.utexas.tacc.tapis.shared.ssh.stats.PolicyDetails;
+import edu.utexas.tacc.tapis.shared.ssh.stats.SessionPoolDetails;
 import edu.utexas.tacc.tapis.systems.client.gen.model.AuthnEnum;
 import edu.utexas.tacc.tapis.systems.client.gen.model.Credential;
 import org.jetbrains.annotations.NotNull;
@@ -225,15 +228,15 @@ public final class SshSessionPool {
         return getDetails(false);
     }
     public SessionPoolDetails getDetailsAsJson(boolean includeAll) {
-        SessionPoolDetails details = new SessionPoolDetails();
-        details.setPolicyDetails(new PolicyDetails(poolPolicy));
-        details.setKeyCount(pool.keySet().size());
-        details.setSshSessionPoolStats(getConnectionStats());
+        SessionPoolDetails details = new SessionPoolDetails(new PolicyDetails(poolPolicy),
+                pool.keySet().size(), getConnectionStats());
         poolRWLock.readLock().lock();
         try {
             for (SshSessionPoolKey key : pool.keySet()) {
                 SshConnectionGroup connectionGroup = pool.get(key);
-                details.getPerKeyDetails().put(key.getKeyDetails(), connectionGroup.getDetailsAsJson(includeAll));
+                KeyDetails keyDetails = key.getKeyDetails();
+                keyDetails.setConnectionGroupDetails(connectionGroup.getDetailsAsJson(includeAll));
+                details.getPerKeyDetails().add(keyDetails);
             }
         } finally {
             poolRWLock.readLock().unlock();

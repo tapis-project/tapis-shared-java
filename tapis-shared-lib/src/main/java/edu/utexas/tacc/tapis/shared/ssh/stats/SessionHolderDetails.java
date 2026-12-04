@@ -1,4 +1,4 @@
-package edu.utexas.tacc.tapis.shared.ssh;
+package edu.utexas.tacc.tapis.shared.ssh.stats;
 
 public class SessionHolderDetails {
     int sessionHolderIdentityHash;

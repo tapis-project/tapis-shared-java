@@ -8,6 +8,7 @@ import edu.utexas.tacc.tapis.shared.ssh.apache.SSHConnection;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHExecChannel;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHSession;
 import edu.utexas.tacc.tapis.shared.ssh.apache.SSHSftpClient;
+import edu.utexas.tacc.tapis.shared.ssh.stats.ConnectionGroupDetails;
 import edu.utexas.tacc.tapis.systems.client.gen.model.AuthnEnum;
 import edu.utexas.tacc.tapis.systems.client.gen.model.Credential;
 import org.apache.commons.lang3.StringUtils;
@@ -317,8 +318,8 @@ final class SshConnectionGroup {
         return getDetails(false);
     }
 
-    public PerKeyDetails getDetailsAsJson(boolean includeAll) {
-        PerKeyDetails perKeyDetails = new PerKeyDetails();
+    public ConnectionGroupDetails getDetailsAsJson(boolean includeAll) {
+        ConnectionGroupDetails perKeyDetails = new ConnectionGroupDetails();
         synchronized (connectionContextList) {
             perKeyDetails.setStatus(this.groupStatus.toString());
             for (SshConnectionContext connectionContext : connectionContextList) {

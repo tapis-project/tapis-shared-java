@@ -1,4 +1,4 @@
-package edu.utexas.tacc.tapis.shared.ssh;
+package edu.utexas.tacc.tapis.shared.ssh.stats;
 
 import java.util.ArrayList;
 import java.util.List;

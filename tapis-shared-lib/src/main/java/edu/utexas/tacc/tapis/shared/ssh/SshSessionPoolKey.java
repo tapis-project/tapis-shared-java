@@ -2,6 +2,7 @@ package edu.utexas.tacc.tapis.shared.ssh;
 
 import edu.utexas.tacc.tapis.shared.exceptions.TapisException;
 import edu.utexas.tacc.tapis.shared.i18n.MsgUtils;
+import edu.utexas.tacc.tapis.shared.ssh.stats.KeyDetails;
 import edu.utexas.tacc.tapis.shared.utils.HashUtils;
 import edu.utexas.tacc.tapis.systems.client.gen.model.AuthnEnum;
 import edu.utexas.tacc.tapis.systems.client.gen.model.Credential;

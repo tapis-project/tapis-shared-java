@@ -1,9 +1,9 @@
-package edu.utexas.tacc.tapis.shared.ssh;
+package edu.utexas.tacc.tapis.shared.ssh.stats;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PerKeyDetails {
+public class ConnectionGroupDetails {
     String status;
 
     public void setStatus(String status) {

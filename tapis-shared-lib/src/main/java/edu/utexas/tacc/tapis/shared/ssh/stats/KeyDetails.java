@@ -1,6 +1,4 @@
-package edu.utexas.tacc.tapis.shared.ssh;
-
-import java.util.Objects;
+package edu.utexas.tacc.tapis.shared.ssh.stats;
 
 public class KeyDetails {
     int keyHash;
@@ -9,6 +7,7 @@ public class KeyDetails {
     int port;
     String effectiveUserId;
     String connectionMethod;
+    ConnectionGroupDetails connectionGroupDetails;
 
     public String getTenant() {
         return tenant;
@@ -56,6 +55,14 @@ public class KeyDetails {
 
     public void setKeyHash(int keyHash) {
         this.keyHash = keyHash;
+    }
+
+    public ConnectionGroupDetails getConnectionGroupDetails() {
+        return connectionGroupDetails;
+    }
+
+    public void setConnectionGroupDetails(ConnectionGroupDetails connectionGroupDetails) {
+        this.connectionGroupDetails = connectionGroupDetails;
     }
 
     @Override

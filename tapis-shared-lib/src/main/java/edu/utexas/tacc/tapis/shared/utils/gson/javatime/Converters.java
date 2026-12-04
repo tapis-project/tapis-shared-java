@@ -27,6 +27,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -62,6 +63,9 @@ public class Converters
   /** The specific genericized type for {@code Instant}. */
   public static final Type INSTANT_TYPE = new TypeToken<Instant>(){}.getType();
 
+  /** The specific genericized type for {@code Duration}. */
+  public static final Type DURATION_TYPE = new TypeToken<Duration>(){}.getType();
+
   /**
    * Registers all the Java Time converters.
    * @param builder The GSON builder to register the converters with.
@@ -78,6 +82,7 @@ public class Converters
     registerOffsetTime(builder);
     registerZonedDateTime(builder);
     registerInstant(builder);
+    registerDuration(builder);
 
     return builder;
   }
@@ -163,6 +168,18 @@ public class Converters
   {
     builder.registerTypeAdapter(INSTANT_TYPE, new InstantConverter());
     
+    return builder;
+  }
+
+  /**
+   * Registers the {@link DurationConverter} converter.
+   * @param builder The GSON builder to register the converter with.
+   * @return A reference to {@code builder}.
+   */
+  public static GsonBuilder registerDuration(GsonBuilder builder)
+  {
+    builder.registerTypeAdapter(DURATION_TYPE, new DurationConverter());
+
     return builder;
   }
 }
