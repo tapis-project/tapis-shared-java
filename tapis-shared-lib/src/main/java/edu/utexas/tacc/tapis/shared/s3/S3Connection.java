@@ -86,8 +86,7 @@ public class S3Connection implements AutoCloseable
     {
       usePathStyle = true;
       log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_EP_OVER", host, port, bucketName, username, reg, endpoint.toString()));
-      builder.endpointOverride(endpoint)
-              .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(usePathStyle).build());
+      builder.endpointOverride(endpoint).forcePathStyle(usePathStyle);
     }
     // Log info about client we are building
     log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_BUILD", host, port, bucketName, username, reg, usePathStyle, endpoint.toString()));
