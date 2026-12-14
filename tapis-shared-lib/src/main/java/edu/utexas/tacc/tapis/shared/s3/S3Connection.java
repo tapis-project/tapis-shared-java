@@ -12,7 +12,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3ClientBuilder;
-
+import software.amazon.awssdk.services.s3.S3Configuration;
 import edu.utexas.tacc.tapis.shared.exceptions.TapisException;
 import edu.utexas.tacc.tapis.shared.i18n.MsgUtils;
 
@@ -30,37 +30,25 @@ public class S3Connection implements AutoCloseable
   /*                                Fields                                  */
   /* ********************************************************************** */
   private final S3Client client;
-  private final String bucket;
-  private final String host;
-  private final int port;
-  private final String effectiveUserId;
-  private String accessKey;
-  private String accessSecret;
 
   @Override
   public void close() { if (client != null) client.close(); }
 
-  public S3Connection(String host1, int port1, String bucket1, String username1,
-                      String accessKey1, String accessSecret1)
+  public S3Connection(String host, int port, String bucketName, String username,
+                      String accessKey, String accessSecret)
           throws TapisException
   {
     // Check for missing inputs. This is unlikely, so no need yet to determine which ones.
-    if (StringUtils.isBlank(host1) || StringUtils.isBlank(bucket1) || StringUtils.isBlank(username1) ||
-        StringUtils.isBlank(accessKey1) || StringUtils.isBlank(accessSecret1))
+    if (StringUtils.isBlank(host) || StringUtils.isBlank(bucketName) || StringUtils.isBlank(username) ||
+        StringUtils.isBlank(accessKey) || StringUtils.isBlank(accessSecret))
     {
       throw new TapisException(MsgUtils.getMsg("TAPIS_S3_CLIENT_MISSING_INPUT"));
     }
-    host = host1;
-    port = port1;
-    bucket = bucket1;
-    effectiveUserId = username1;
-    accessKey = accessKey1;
-    accessSecret = accessSecret1;
 
     // Determine the s3 region
     String reg = S3Utils.getS3Region(host);
     Region region;
-    //For minio/other S3 compliant APIs, the region is not needed
+    //For minio/other S3 compliant APIs, the region is not needed, but it must be set
     if (reg == null) region = Region.US_EAST_1;
     else region = Region.of(reg);
 
@@ -70,19 +58,20 @@ public class S3Connection implements AutoCloseable
     // We catch Exception here because AwsBasicCredentials.create() throws various exceptions.
     try
     {
+      // Construct endpoint URI and create s3 credential object based on access key and secret.
       endpoint = configEndpoint(host, port);
       cred = AwsBasicCredentials.create(accessKey, accessSecret);
     }
     catch (Exception e)
     {
-      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucket, effectiveUserId, e.getMessage());
+      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucketName, username, e.getMessage());
       log.warn(msg);
       throw new TapisException(msg, e);
     }
     // If AWS returned null for credentials we cannot go on
     if (cred == null)
     {
-      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucket, effectiveUserId,
+      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucketName, username,
                                    "AwsBasicCredentials.create returned null");
       log.warn(msg);
       throw new TapisException(msg);
@@ -90,19 +79,23 @@ public class S3Connection implements AutoCloseable
     S3ClientBuilder builder =
             S3Client.builder().region(region).credentialsProvider(StaticCredentialsProvider.create(cred));
 
-    // Have to do the endpoint override if it is not a real AWS route, as in the case for a minio instance
+    // For non-AWS use pathStyle = true
+    boolean usePathStyle = false;
+    // Have to do the endpoint override if it is not an amazon AWS type URI, as is the case for minio, ceph s3.
     if (!S3Utils.isAWSUrl(host))
     {
-      log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_EP_OVER", host, port, bucket, effectiveUserId, reg, endpoint.toString()));
-      builder.endpointOverride(endpoint);
+      usePathStyle = true;
+      log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_EP_OVER", host, port, bucketName, username, reg, endpoint.toString()));
+      builder.endpointOverride(endpoint)
+              .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(usePathStyle).build());
     }
     // Log info about client we are building
-    log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_BUILD", host, port, bucket, effectiveUserId, reg, endpoint.toString()));
+    log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_BUILD", host, port, bucketName, username, reg, usePathStyle, endpoint.toString()));
     // Build the client
     try { client = builder.build(); }
     catch (Exception e)
     {
-      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucket, effectiveUserId, e.getMessage());
+      String msg = MsgUtils.getMsg("TAPIS_S3_CLIENT_ERR", host, port, bucketName, username, e.getMessage());
       log.warn(msg);
       throw new TapisException(msg, e);
     }

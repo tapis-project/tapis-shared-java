@@ -26,8 +26,9 @@ public class S3Utils
   private static final Pattern p4 = Pattern.compile("(https://)?s3.([^.]+).amazonaws.com/([^/]+)");
 
   /**
-   * Is it an S3 URL?
-   * There are 4, yes 4 different flavors of S3 URIs
+   * Is it an Amazon AWS S3 URL?
+   * There are 4, yes 4 different flavors of Amazon AWS S3 URIs
+   * If it is not one of these it is some other flavor of S3, like minio or a ceph S3.
    */
   public static boolean isAWSUrl(String host)
   {
@@ -45,6 +46,8 @@ public class S3Utils
    *  http://bucket.s3-aws-region.amazonaws.com
    *  http://s3.amazonaws.com/bucket
    *  http://s3-aws-region.amazonaws.com/bucket
+   *
+   * NOTE: If the region is not in the URL we return null which results in the default region of Region.US_EAST_1.
    */
   public static String getS3Region(String url)
   {
