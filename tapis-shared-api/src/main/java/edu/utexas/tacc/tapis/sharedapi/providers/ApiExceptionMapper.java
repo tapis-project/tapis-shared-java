@@ -4,6 +4,7 @@ import edu.utexas.tacc.tapis.client.shared.exceptions.TapisClientException;
 import edu.utexas.tacc.tapis.shared.utils.TapisGsonUtils;
 import edu.utexas.tacc.tapis.shared.utils.TapisUtils;
 import edu.utexas.tacc.tapis.sharedapi.responses.RespBasic;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,19 +39,27 @@ public class ApiExceptionMapper implements ExceptionMapper<Exception>
   public Response toResponse(Exception exception)
   {
     // Determine the response status
-    Response.Status status = INTERNAL_SERVER_ERROR;
-    if (exception instanceof NotFoundException) status = NOT_FOUND;
-    else if (exception instanceof NotAuthorizedException) status = UNAUTHORIZED;
-    else if (exception instanceof ForbiddenException) status = FORBIDDEN;
-    else if (exception instanceof BadRequestException) status = BAD_REQUEST;
-    else if (exception instanceof NotSupportedException) status = NOT_IMPLEMENTED;
-    else if (exception instanceof WebApplicationException) status = INTERNAL_SERVER_ERROR;
-    else if (exception instanceof TapisClientException tce) status = Response.Status.valueOf(tce.getStatus());
-    else log.error("UNCAUGHT_EXCEPTION", exception);
+    Response.Status status;
+      switch (exception) {
+          case NotFoundException ignored -> status = NOT_FOUND;
+          case NotAuthorizedException ignored -> status = UNAUTHORIZED;
+          case ForbiddenException ignored -> status = FORBIDDEN;
+          case BadRequestException ignored -> status = BAD_REQUEST;
+          case NotSupportedException ignored -> status = NOT_IMPLEMENTED;
+          case WebApplicationException ignored -> status = INTERNAL_SERVER_ERROR;
+          case TapisClientException tce -> {
+            var statusStr = tce.getStatus();
+            status = StringUtils.isBlank(statusStr) ? INTERNAL_SERVER_ERROR : Response.Status.valueOf(tce.getStatus());
+          }
+          case null, default -> {
+            status = INTERNAL_SERVER_ERROR;
+            log.error("UNCAUGHT_EXCEPTION", exception);
+          }
+      }
     // Construct a basic response
     var resp = new RespBasic();
     resp.status = status.toString();
-    resp.message = exception.getMessage();
+    resp.message = (exception == null) ? "Exception was null" : exception.getMessage();
     resp.version = TapisUtils.getTapisVersion();
     resp.commit  = TapisUtils.getGitCommit();
     resp.build   = TapisUtils.getBuildTime();
