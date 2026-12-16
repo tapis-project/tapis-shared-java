@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.s3.S3ClientBuilder;
 
 import edu.utexas.tacc.tapis.shared.exceptions.TapisException;
 import edu.utexas.tacc.tapis.shared.i18n.MsgUtils;
+import software.amazon.awssdk.services.s3.S3Configuration;
 
 /**
  * This class represents an S3 connection to a host+bucket.
@@ -94,7 +95,7 @@ public class S3Connection implements AutoCloseable
     if (!S3Utils.isAWSUrl(host))
     {
       log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_EP_OVER", host, port, bucket, effectiveUserId, reg, endpoint.toString()));
-      builder.endpointOverride(endpoint);
+      builder.endpointOverride(endpoint).forcePathStyle(true);
     }
     // Log info about client we are building
     log.debug(MsgUtils.getMsg("TAPIS_S3_CLIENT_BUILD", host, port, bucket, effectiveUserId, reg, endpoint.toString()));
